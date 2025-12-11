@@ -1,0 +1,91 @@
+# Анализ проблемы: Race condition при подключении к Redis
+
+**Дата проведения:** 2025-11-23  
+**Статус:** Завершен  
+**Приоритет:** Высокий
+
+---
+
+## 🎯 Цель анализа
+
+Выявить причину ошибки "Redis is already connecting/connected" в модуле rate-limit и определить оптимальное решение.
+
+---
+
+## 📊 Текущее состояние
+
+### Что анализируется:
+- Модуль `RedisRateLimitStore` в `src/lib/rate-limit/stores/redis-store.ts`
+- Механизм подключения к Redis при параллельных запросах
+- Логирование ошибок fallback на Prisma store
+
+### Методология:
+- Анализ кода подключения к Redis
+- Изучение поведения ioredis при параллельных подключениях
+- Анализ логов ошибок
+
+---
+
+## 🔍 Результаты анализа
+
+### Найденные проблемы:
+
+1. **Race condition при подключении к Redis**
+   - Описание: При параллельных запросах несколько потоков одновременно вызывают `ensureConnected()`, что приводит к попытке множественного подключения к одному и тому же Redis клиенту
+   - Влияние: Высокое - приводит к необоснованному fallback на Prisma store, снижая производительность
+   - Приоритет: Критический
+   - Симптомы:
+     ```
+     error: [rate-limit] Redis store failed. Falling back to Prisma store for rate limiting.
+     {"error":{"message":"Redis is already connecting/connected","name":"Error"}}
+     ```
+
+2. **Отсутствие синхронизации подключения**
+   - Описание: Метод `ensureConnected()` не защищен от параллельных вызовов
+   - Влияние: Среднее - вызывает ошибки только при высокой нагрузке
+   - Приоритет: Высокий
+
+---
+
+## 💡 Рекомендации
+
+1. **Добавить механизм синхронизации подключения**
+   - Описание: Использовать флаг `connecting: Promise<void> | null` для отслеживания процесса подключения. Если подключение уже идет, другие вызовы должны ждать его завершения
+   - Оценка сложности: Низкая
+   - Оценка времени: 30 минут
+   - Реализация:
+     ```typescript
+     private connecting: Promise<void> | null = null
+     
+     private async ensureConnected() {
+       if (this.ready) return
+       if (this.connecting) await this.connecting
+       this.connecting = this.redis.connect().then(() => {
+         this.ready = true
+         this.connecting = null
+       })
+       await this.connecting
+     }
+     ```
+
+---
+
+## 📝 Выводы
+
+Проблема вызвана отсутствием синхронизации при параллельных попытках подключения к Redis. Решение - добавить механизм ожидания уже идущего подключения вместо создания нового.
+
+---
+
+## 🔗 Связанные документы
+
+- [План исправления](plans/active/plan-fix-redis-connection-race-2025-11-23.md)
+- [Отчет о реализации](reports/testing/report-fix-redis-connection-race-2025-11-23.md)
+- [Документация исправления](fixes/redis-connection-race-fix.md)
+
+
+
+
+
+
+
+

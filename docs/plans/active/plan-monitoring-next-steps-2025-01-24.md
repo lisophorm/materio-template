@@ -1,0 +1,205 @@
+# План следующих шагов по мониторингу
+
+**Дата создания:** 2025-01-24  
+**Статус:** В работе  
+**Приоритет:** Высокий
+
+---
+
+## ✅ Выполнено
+
+1. ✅ **Создан главный дашборд** (`/admin/monitoring/dashboard`)
+   - Реальные данные из `/api/admin/monitoring/dashboard`
+   - Статус системы и сервисов
+   - Ключевые метрики (HTTP, WebSocket, БД, Redis)
+   - Критические алерты
+   - Быстрые ссылки на внешние дашборды
+
+2. ✅ **Исправлены метрики WebSocket соединений**
+   - Функция `getTotalConnections()` учитывает все namespaces
+   - Синхронизация метрик с реальным количеством
+   - Улучшенное логирование
+
+---
+
+## 📋 Следующие задачи
+
+### Приоритет 1: Подключение реальных данных
+
+#### 1. Страница Metrics (`/admin/monitoring/metrics`)
+
+**Текущее состояние:**
+- Использует mock данные (строки 34-66 в `page.tsx`)
+- Есть функция `parsePrometheusMetrics`, но не используется
+
+**Задачи:**
+- [ ] Заменить mock данные на запросы к `/api/metrics`
+- [ ] Реализовать парсинг Prometheus метрик
+- [ ] Отобразить реальные метрики:
+  - HTTP запросы (request rate, avg response time, error rate)
+  - WebSocket соединения (активные, сообщения)
+  - База данных (query duration, active connections)
+  - Redis (memory, hit ratio, keys)
+  - Системные метрики (CPU, Memory, Heap)
+
+**Файлы для изменения:**
+- `src/app/[lang]/(dashboard)/(private)/admin/monitoring/metrics/page.tsx`
+
+---
+
+#### 2. Страница Error Tracking (`/admin/monitoring/error-tracking`)
+
+**Текущее состояние:**
+- Показывает только информационное сообщение о Sentry
+- Нет реальных данных об ошибках
+
+**Задачи:**
+- [ ] Создать API endpoint `/api/admin/monitoring/errors`
+  - Чтение логов из `logs/error-*.log`
+  - Интеграция с Sentry API (если настроен)
+  - Парсинг и группировка ошибок
+- [ ] Обновить страницу для отображения:
+  - Список последних ошибок (таблица)
+  - Статистика ошибок (счетчики, графики)
+  - Топ ошибок
+  - Фильтры (тип, серьезность, время, компонент)
+  - Поиск по сообщениям
+
+**Файлы для создания/изменения:**
+- `src/app/api/admin/monitoring/errors/route.ts` (новый)
+- `src/app/[lang]/(dashboard)/(private)/admin/monitoring/error-tracking/page.tsx`
+
+---
+
+### Приоритет 2: Визуализация и улучшения
+
+#### 3. Графики на странице Metrics
+
+**Задачи:**
+- [ ] Добавить графики с использованием Recharts (уже в зависимостях)
+- [ ] Графики для:
+  - HTTP Request Rate (линейный график по времени)
+  - Avg Response Time (линейный график)
+  - Error Rate (линейный график)
+  - WebSocket Connections (линейный график)
+  - Database Query Duration (гистограмма)
+  - Redis Memory Usage (линейный график)
+  - System Resources (CPU, Memory - линейные графики)
+
+**Файлы для изменения:**
+- `src/app/[lang]/(dashboard)/(private)/admin/monitoring/metrics/page.tsx`
+
+---
+
+#### 4. Фильтры и автообновление
+
+**Задачи:**
+- [ ] Добавить фильтры по времени (1ч, 24ч, 7д, 30д)
+- [ ] Реализовать автообновление данных:
+  - Dashboard: каждые 30 секунд
+  - Metrics: каждые 60 секунд
+  - Error Tracking: каждые 60 секунд
+- [ ] Добавить переключатель автообновления (вкл/выкл)
+
+**Файлы для изменения:**
+- `src/app/[lang]/(dashboard)/(private)/admin/monitoring/dashboard/page.tsx`
+- `src/app/[lang]/(dashboard)/(private)/admin/monitoring/metrics/page.tsx`
+- `src/app/[lang]/(dashboard)/(private)/admin/monitoring/error-tracking/page.tsx`
+
+---
+
+### Приоритет 3: Дополнительные улучшения
+
+#### 5. Экспорт данных
+
+**Задачи:**
+- [ ] Добавить экспорт метрик в CSV
+- [ ] Добавить экспорт метрик в JSON
+- [ ] Добавить экспорт ошибок в CSV/JSON
+
+---
+
+#### 6. Реорганизация навигации
+
+**Задачи:**
+- [ ] Переименовать "Error Tracking" → "Errors" в меню
+- [ ] Удалить страницы Overview и Application Insights (объединить с Dashboard)
+- [ ] Обновить навигационное меню
+
+**Файлы для изменения:**
+- `src/data/navigation/verticalMenuData.tsx`
+- `src/data/navigation/horizontalMenuData.tsx`
+- Удалить:
+  - `src/app/[lang]/(dashboard)/(private)/admin/monitoring/overview/page.tsx`
+  - `src/app/[lang]/(dashboard)/(private)/admin/monitoring/application-insights/page.tsx`
+
+---
+
+## 🎯 Рекомендуемый порядок выполнения
+
+1. **Сначала:** Подключить реальные данные к странице Metrics (Приоритет 1, задача 1)
+2. **Затем:** Создать API и подключить данные к Error Tracking (Приоритет 1, задача 2)
+3. **Потом:** Добавить графики на страницу Metrics (Приоритет 2, задача 3)
+4. **Далее:** Добавить фильтры и автообновление (Приоритет 2, задача 4)
+5. **В конце:** Экспорт данных и реорганизация навигации (Приоритет 3)
+
+---
+
+## 📝 Технические детали
+
+### API эндпоинты
+
+```typescript
+// Уже существует
+GET /api/admin/monitoring/dashboard
+
+// Нужно создать
+GET /api/admin/monitoring/errors
+  Query params:
+    - limit: number (default: 50)
+    - offset: number (default: 0)
+    - severity: 'error' | 'warning' | 'info'
+    - from: ISO date string
+    - to: ISO date string
+    - search: string (поиск по сообщению)
+  
+  Response:
+    {
+      errors: Array<{
+        id: string
+        message: string
+        severity: string
+        timestamp: string
+        component?: string
+        stack?: string
+        count: number
+      }>
+      total: number
+      statistics: {
+        total: number
+        bySeverity: Record<string, number>
+        byComponent: Record<string, number>
+      }
+    }
+```
+
+### Библиотеки
+
+- `recharts` - уже в зависимостях, использовать для графиков
+- `date-fns` - для работы с датами (если нужно)
+- `prom-client` - уже используется для метрик
+
+---
+
+## 🔗 Связанные документы
+
+- [Monitoring Pages Analysis](../monitoring/monitoring-pages-analysis.md)
+- [Socket.IO Analysis](../analysis/socket-io-analysis.md)
+- [Socket.IO Metrics Fix Report](../reports/socket-io-metrics-fix-2025-01-24.md)
+
+
+
+
+
+
+

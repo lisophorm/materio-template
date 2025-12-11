@@ -1,0 +1,198 @@
+# Индекс статусов документации
+
+Этот документ отслеживает статус всех ТЗ, планов, анализов и отчетов для быстрого понимания текущего состояния проекта.
+
+**Последнее обновление:** 2025-11-26 (модуль Media полностью задокументирован)
+
+---
+
+## 🤖 Инструкция для AI
+
+**Важно для AI-ассистентов:** При работе с внедрением новых функций или доработками, обязательно следуйте инструкции:
+
+👉 **[Инструкция для AI: Работа с внедрением новых функций и доработками](AI_WORKFLOW_GUIDE.md)**
+
+Эта инструкция описывает четкий процесс работы:
+1. **АНАЛИЗ** → 2. **ПЛАН** → 3. **РЕАЛИЗАЦИЯ** → 4. **ОТЧЕТ** → 5. **ДОКУМЕНТАЦИЯ**
+
+---
+
+---
+
+## 📌 Важно
+
+Все документы должны обновляться при изменении статуса:
+- При создании нового документа → добавить в соответствующий раздел
+- При изменении статуса → переместить между разделами
+- При завершении → переместить в "Завершено" и обновить статистику
+
+---
+
+## 📋 В планах
+
+### Технические задания
+- Нет активных ТЗ
+
+### Планы работ
+- [План интеграции Bull Queue с Media](plans/active/plan-media-bull-queue-integration-2025-11-26.md) 📋 (Готов к реализации, ~13 часов, S3 + настройки удаления)
+- [План реализации модуля сценариев уведомлений](plans/active/plan-notification-scenarios-module-2025-01-24.md) ⏳ (В работе, ~75% - Этапы 1-4 завершены)
+- [План реализации модуля конфигурации внешних сервисов](plans/active/plan-service-configuration-module-2025-11-25.md) ⏳ (В работе, ~80% - Этапы 1-8 завершены)
+
+---
+
+## 🔄 В работе
+
+### Технические задания
+- Нет ТЗ в работе
+
+### Планы работ
+- [План доработок модуля RateLimit](plans/active/ratelimit-improvements-plan.md) ⏳ (Активный, готовность ~98%)
+- [План реализации E2E тестов для Rate Limit](plans/active/plan-rate-limit-e2e-tests-2025-11-23.md) ⏳ (В работе, ~75%)
+- [План улучшений модуля Импорта/Экспорта](plans/active/plan-import-export-improvements-2025-01-24.md) ⏳ (В работе, ~25%)
+- [План улучшения E2E тестов - создание пользователей через API](plans/active/plan-e2e-test-improvements-user-creation-2025-01-24.md) ⏳ (В работе, ~80%)
+- [План тестового покрытия модуля User](plans/active/plan-user-module-test-coverage-2025-11-24.md) ⏳ (В работе, ~95% - тесты созданы, требуется запуск E2E)
+- [Оставшиеся задачи для модуля User](plans/active/plan-user-module-remaining-tasks-2025-11-24.md) ⏳ (В работе, ~50% - DTO/валидаторы завершены, остались bulk-операции)
+- [План рефакторинга модуля массовых операций](plans/active/plan-bulk-operations-refactoring-2025-11-24.md) ✅ (Завершен, ~98% - Этапы 1-2 выполнены, все тесты созданы, метрики и события подключены, оптимизация для больших объемов, тесты производительности)
+- [План рефакторинга регистрации пользователей](plans/active/plan-user-registration-refactoring-2025-11-24.md) ⏳ (Планируется, ~0%)
+- [План рефакторинга модуля Socket](plans/active/plan-socket-refactoring-2025-01-24.md) ⏳ (Планируется, ~0%)
+- [План реализации модуля сценариев уведомлений](plans/active/plan-notification-scenarios-module-2025-01-24.md) ⏳ (Планируется, ~0%)
+
+### Анализы
+- [Анализ интеграции Bull Queue с Media](analysis/architecture/analysis-media-bull-queue-integration-2025-11-26.md) ✅ (Завершен 2025-11-26)
+- [Анализ модуля лицензий медиа](analysis/architecture/analysis-media-licenses-module-2025-11-26.md) ✅ (Завершен 2025-11-26)
+- [Анализ модуля массовых операций](analysis/architecture/analysis-bulk-operations-module-2025-11-24.md) ⏳ (Завершен, ожидает реализации)
+- [Анализ рефакторинга регистрации пользователей](analysis/architecture/analysis-user-registration-refactoring-2025-11-24.md) ⏳ (Завершен, ожидает реализации)
+- [Анализ модуля сценариев уведомлений](analysis/architecture/analysis-notification-scenarios-module-2025-01-24.md) ✅ (Завершен, план создан, реализация начата)
+- [Анализ мониторинга уведомлений](analysis/architecture/analysis-notification-module-monitoring-2025-11-25.md) ✅ (Завершен, реализован)
+
+---
+
+## ✅ Завершено
+
+### Технические задания
+- Нет завершенных ТЗ
+
+### Планы работ
+- [План реализации модуля лицензий медиа](plans/completed/plan-media-licenses-module-2025-11-26.md) ✅ (Завершен 2025-11-26)
+- [План улучшений медиатеки](plans/completed/plan-media-library-improvements-2025-11-26.md) ✅ (Завершен 2025-11-26)
+- [План улучшений модуля Event](plans/completed/plan-event-module-improvements-2025-01-24.md) ✅ (Завершен 2025-01-24)
+- [План внедрения тестов для экспорта/импорта](plans/completed/testing-plan-export-import.md) ✅
+- [План интеграции Events](plans/completed/events-integration-plan-export-import.md) ✅
+- [План реализации инструмента импорта/экспорта](plans/completed/import-export-tool-plan.md) ✅
+- [План исправления Redis connection race condition](plans/completed/plan-fix-redis-connection-race-2025-11-23.md) ✅
+- [План миграции Tailwind CSS → MUI](plans/roadmap/tailwind-to-mui-migration-plan.md) ⚠️ (В roadmap - миграция не требуется, Tailwind часть оригинального шаблона)
+- [План: Bull Queue Docker Setup](plans/active/plan-bull-queue-docker-setup-2025-11-25.md) ✅ (Завершен 2025-11-25)
+- [План улучшений модуля "Роли пользователей"](plans/completed/plan-roles-module-improvements-2025-01-24.md) ✅ (Завершён 2025-11-25)
+- [План рефакторинга ролей для переименования](plans/completed/plan-roles-renaming-refactoring-2025-11-25.md) ✅ (Завершён 2025-11-25)
+- [План: Множественные формы (Pluralization) для модуля переводов](plans/completed/plan-translations-module-pluralization-2025-01-24.md) ✅ (Завершён 2025-01-24)
+- [План реализации системы аккаунтов пользователей](plans/active/plan-user-accounts-system-2025-01-25.md) ✅ (Завершён 2025-11-26)
+
+### Анализы
+- [Анализ использования Tailwind CSS в шаблоне Materio](analysis/architecture/tailwind-usage-analysis.md) ✅
+- [Анализ компонентов Tailwind](analysis/architecture/tailwind-components-analysis.md) ✅
+- [Детальный анализ модуля Chat](analysis/architecture/CHAT_MODULE_DETAILED_ANALYSIS.md) ✅
+- [Рекомендации по архитектуре Chat (Junie)](analysis/architecture/analysis-architecture-junie-recommendations.md) ✅
+- [Рекомендации по типам (Junie)](analysis/architecture/junie_type_recomendation.md) ✅
+- [Анализ модуля Импорта/Экспорта](analysis/architecture/analysis-import-export-module-2025-01-24.md) ✅
+- [Анализ модуля Event](analysis/architecture/analysis-event-module-2025-01-24.md) ✅
+- [Анализ проблемы: Race condition при подключении к Redis](analysis/architecture/analysis-redis-connection-race-condition-2025-11-23.md) ✅
+- [Анализ модуля "Роли пользователей"](analysis/architecture/analysis-roles-module-2025-01-24.md) ✅
+- [Анализ: Рефакторинг ролей для переименования](analysis/architecture/analysis-roles-renaming-refactoring-2025-11-25.md) ✅ (новый)
+- [Валидационный анализ модуля пользователей](analysis/architecture/analysis-user-module-validation-2025-11-24.md) ✅
+- [Анализ модуля массовых операций](analysis/architecture/analysis-bulk-operations-module-2025-11-24.md) ✅
+- [Анализ рефакторинга регистрации пользователей](analysis/architecture/analysis-user-registration-refactoring-2025-11-24.md) ✅
+- [Анализ модуля Email Templates](analysis/email-templates-module-analysis.md) ✅
+- [Анализ: Bull Queue Docker Setup](analysis/architecture/analysis-bull-queue-docker-setup-2025-11-25.md) ✅
+- [Анализ: Модуль конфигурации внешних сервисов](analysis/architecture/analysis-service-configuration-module-2025-11-25.md) ✅ (новый)
+- [Анализ: Grafana Dashboard для Bull/Notifications](analysis/monitoring/analysis-bull-grafana-dashboard-2025-11-26.md) ✅ (завершён)
+- [Анализ: Недостающие метрики и дашборды Grafana](analysis/monitoring/analysis-missing-grafana-dashboards-2025-11-26.md) ✅ (завершён)
+
+### Планы (активные)
+
+- [План: Расширение метрик и дашбордов Grafana](plans/active/plan-grafana-dashboards-extension-2025-11-26.md) ✅ (завершён)
+
+### Отчеты
+- [Отчёт: Модуль Media (полный)](reports/report-media-module-2025-11-26.md) ✅ (Завершен 2025-11-26)
+- [Отчёт: Модуль лицензий медиа](reports/report-media-licenses-module-2025-11-26.md) ✅ (Завершен 2025-11-26)
+- [Отчёт: Grafana Dashboard для Bull/Notifications](reports/monitoring/report-bull-grafana-dashboard-2025-11-26.md) ✅ (новый)
+- [Отчет о реализации модуля сценариев уведомлений - Этап 1](reports/testing/report-notification-scenarios-module-stage1-2025-01-24.md) ⏳ (В процессе, Этап 1 частично завершен)
+- [Отчет: Мониторинг и статистика уведомлений](reports/testing/report-notification-monitoring-2025-11-25.md) ✅ (Завершен)
+- [Отчет о реализации улучшений модуля Event](reports/testing/report-event-module-improvements-2025-01-24.md) ✅ (Завершен 2025-01-24)
+- [Отчет о реализации E2E тестов для Rate Limit](reports/testing/report-rate-limit-e2e-tests-2025-11-23.md) ⏳ (В процессе, ~70%)
+- [Отчет Этапа 1 - Критические исправления](reports/testing/report-import-export-improvements-stage1-2025-01-24.md) ✅ (Завершен)
+- [Результаты тестирования экспорта/импорта](reports/testing/testing-results-export-import.md) ✅
+- [Результаты интеграции Events](reports/testing/events-integration-results.md) ✅
+- [Отчет о исправлении: Race condition при подключении к Redis](reports/testing/report-fix-redis-connection-race-2025-11-23.md) ✅
+- [Отчёт: Bull Queue Docker Setup](reports/deployment/report-bull-queue-docker-setup-2025-11-25.md) ✅ (новый)
+- [Отчет о рефакторинге: Удаление функции isAdmin()](reports/testing/report-roles-refactoring-isadmin-removal-2025-11-25.md) ✅ (новый)
+- [Отчет о реализации: Система аккаунтов пользователей](reports/testing/report-user-accounts-system-2025-11-26.md) ✅ (Завершен 2025-11-26)
+
+---
+
+## 🐛 Требует улучшений
+
+### Критические баги
+- Нет критических багов
+
+### Технический долг
+- Нет записей технического долга
+
+### Улучшения функционала
+- Нет записей улучшений
+
+---
+
+## 📊 Статистика
+
+### По типам документов
+- **ТЗ**: 0 активных, 0 в работе, 0 завершенных
+- **Планы**: 10 активных, 8 в работе, 8 завершенных, 1 в roadmap
+- **Анализы**: 0 активных, 1 в работе, 14 завершенных
+- **Отчеты**: 1 активных, 1 в работе, 7 завершенных
+- **Улучшения**: 0 открытых, 0 в работе, 0 закрытых
+
+### По модулям
+- **Import/Export**: 2 плана, 1 отчет ✅
+- **Events**: 1 план (активный), 1 отчет, 1 анализ ✅
+- **Rate Limits**: 3 исправления ✅
+- **User Operations**: 2 документации ✅
+- **User Module**: 1 план ⏳ (тестовое покрытие, ~95%)
+- **Roles Management**: 2 анализа ✅, 2 плана ✅, 1 отчет ✅ (рефакторинг isAdmin завершён 2025-11-25)
+- **Redux Store**: SSR fix ✅ (localforage → localStorage с noop fallback)
+- **Socket Module**: 1 план ⏳ (рефакторинг, ~0%)
+- **Notification Scenarios**: 2 анализа ✅, 2 плана ✅ (модуль сценариев + мониторинг, завершено)
+- **Service Configuration**: 1 анализ ✅, 1 план ⏳ (модуль конфигурации внешних сервисов, ~90% завершено, все коннекторы готовы)
+- **Media Module**: 2 анализа ✅, 3 плана (2✅ + 1📋), 2 отчёта ✅, UI/UX паттерны ✅ (медиатека, лицензии, Bull Queue план готов)
+
+---
+
+## 🔗 Быстрые ссылки
+
+### Активные документы
+- [Все активные ТЗ](requirements/active/)
+- [Все активные планы](plans/active/)
+- [Все открытые улучшения](improvements/)
+
+### Завершенные документы
+- [Все завершенные ТЗ](requirements/completed/)
+- [Все завершенные планы](plans/completed/)
+- [Все отчеты](reports/)
+
+### По категориям
+- [Все анализы](analysis/)
+- [Все исправления](fixes/)
+- [Все улучшения](improvements/)
+
+---
+
+## 📝 Как обновлять этот индекс
+
+1. При создании нового документа - добавить в соответствующий раздел
+2. При изменении статуса - переместить между разделами
+3. При завершении - переместить в "Завершено" и обновить статистику
+4. Еженедельно - проверять актуальность всех статусов
+
+---
+
+**Примечание:** Этот индекс должен обновляться регулярно для поддержания актуальности информации о состоянии проекта.
+

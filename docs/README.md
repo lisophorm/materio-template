@@ -1,0 +1,227 @@
+# 📚 Документация проекта
+
+## 📖 Стандарты документации
+
+- [Быстрый старт](QUICK_START.md) - Краткое руководство по работе с документацией
+- [Стандарты документации](DOCUMENTATION_STANDARDS.md) - Правила хранения ТЗ, анализов, планов и отчетов
+- [Индекс статусов](STATUS_INDEX.md) - Текущее состояние всех документов (что в планах, что сделано, что требует улучшений)
+- **[Инструкция для AI](AI_WORKFLOW_GUIDE.md)** - ⭐ **Четкая инструкция для AI по работе с внедрением новых функций и доработками**
+- **[Описание файлов в корне docs](ROOT_FILES_DESCRIPTION.md)** - 📋 Краткое описание назначения каждого файла в корне `docs/`
+
+## 📋 Структура документации
+
+### 🎯 Быстрый старт
+- [Установка и настройка](setup/setup.md) - Основная инструкция по установке
+- [Зависимости](setup/dependencies.md) - Список зависимостей проекта
+- [Настройка SQLite MCP](setup/sqlite-mcp-setup.md) - Настройка MCP сервера для работы с БД
+
+### 🧪 Тестирование
+- [Обзор тестирования](testing/overview.md)
+- [Unit тесты](testing/unit-tests.md)
+
+### 📊 Мониторинг
+- [Обзор мониторинга](monitoring/overview.md)
+- [Monitoring Stack (Prometheus + Grafana + Loki)](monitoring/monitoring-stack.md)
+- [Error Tracking (Sentry)](monitoring/error-tracking.md)
+- [Метрики (Prometheus)](monitoring/metrics.md)
+- [Application Insights](monitoring/application-insights.md)
+- [Rate Limit Operations](monitoring/rate-limit-operations.md)
+
+### 🔄 Импорт/Экспорт
+- [Универсальный инструмент импорта/экспорта](import-export/universal-import-export-tool.md)
+- [План инструмента импорта/экспорта](plans/completed/import-export-tool-plan.md) ✅
+- [План тестирования](plans/completed/testing-plan-export-import.md) ✅
+- [Результаты тестирования](reports/testing/testing-results-export-import.md) ✅
+
+### 👥 Операции с пользователями
+- [Массовые операции (EN)](user-operations/bulk-user-operations.md)
+- [Массовые операции (RU)](user-operations/bulk-user-operations-ru.md)
+
+### 🛡️ Rate Limits
+- [Архитектура блокировок и лимитов](rate-limits/block_and_rate_limit.md)
+- [Обновления авторизации](rate-limits/rate-limit-auth-updates.md)
+- [Исправление снятия блокировок](rate-limits/rate-limits-block-removal-fix.md)
+
+### 📝 События (Events)
+- [План интеграции Events](plans/completed/events-integration-plan-export-import.md) ✅
+- [Результаты интеграции](reports/testing/events-integration-results.md) ✅
+- [Быстрая проверка Events](events/events-quick-check.md)
+- [Чек-лист тестирования](events/events-testing-checklist.md)
+- [Руководство по проверке](events/events-verification-guide.md)
+- [Сводка проверки](events/events-verification-summary.md)
+- [Retention Policy](events/retention-policy.md) - Политика хранения событий
+
+### 📝 Технические задания (ТЗ)
+- [Активные ТЗ](requirements/active/) - ТЗ в работе
+- [Завершенные ТЗ](requirements/completed/) - Завершенные технические задания
+- [Архивные ТЗ](requirements/archived/) - Архивные ТЗ
+
+### 🔍 Анализы
+- [UI/UX анализы](analysis/ui-ux/) - Анализы пользовательского интерфейса
+- [Анализы производительности](analysis/performance/) - Анализы производительности
+- [Анализы безопасности](analysis/security/) - Анализы безопасности
+- [Архитектурные анализы](analysis/architecture/) - Архитектурные анализы
+
+### 📅 Планы работ
+- [Активные планы](plans/active/) - Планы в работе
+- [Завершенные планы](plans/completed/) - Завершенные планы
+- [Дорожная карта](plans/roadmap/) - Долгосрочная дорожная карта
+  - [Оставшиеся задачи](plans/roadmap/remaining-tasks-plan.md) - План оставшихся задач
+  - [TODO](plans/roadmap/todo.md) - Список задач
+
+### 📊 Отчеты
+- [Еженедельные отчеты](reports/weekly/) - Еженедельные отчеты о работе
+- [Ежемесячные отчеты](reports/monthly/) - Ежемесячные отчеты
+- [Отчеты по тестированию](reports/testing/) - Отчеты о тестировании
+- [Отчеты о развертывании](reports/deployment/) - Отчеты о развертывании
+
+### 🐛 Исправления и улучшения
+- [Data Sanitization](fixes/data-sanitization.md) - GDPR-compliant очистка данных
+- [Известные баги](improvements/bugs/) - Открытые баги
+- [Технический долг](improvements/technical-debt/) - Технический долг
+- [Улучшения функционала](improvements/enhancements/) - Предложения по улучшению
+
+### ⚙️ Конфигурация
+- [Аутентификация](configuration/authentication.md)
+- [Клиент Socket.IO](configuration/socket-client.md)
+- [Требования к Socket](configuration/socket-requirements.md)
+- [Кастомизация](configuration/customizer.md)
+- [Навигация](configuration/navigation.md)
+- [Интернационализация](configuration/internationalization.md)
+- [Темизация](configuration/theming.md)
+
+### 🔌 API
+- [Обзор API](api/overview.md)
+- [Пользователи](api/users.md)
+- [Список пользователей](api/user-list.md)
+- [Чат](api/chat.md)
+- [Email](api/email.md)
+- [Шаблоны email](api/email-templates.md)
+- [Уведомления](api/notifications.md)
+- [Rate Limits](api/rate-limits.md)
+- [Роли](api/roles.md)
+- [SMTP](api/smtp.md)
+- [Переводы](api/translations.md)
+
+### 🗄️ База данных
+- [Документация БД](database/database.md)
+- [AI Agents для БД](database/database-ai-agents.md)
+
+### 🏗️ Разработка
+- [Архитектура](development/architecture.md)
+- [Руководство по разработке](development/development.md)
+- [Добавление новых страниц](development/adding-pages.md) - Как добавлять страницы в админ-панель
+- [Масштабирование](development/scaling-guide.md) - Руководство по масштабированию проекта
+
+### 🔐 Безопасность и Compliance
+- [Data Sanitization Service](fixes/data-sanitization.md) - GDPR-compliant очистка данных
+- [Права доступа](permissions/permissions.md)
+
+### 🔧 Другое
+- [Навигация - Maintenance](navigation/maintenance.md)
+
+## 🎯 Быстрый старт
+
+### Запуск всех тестов
+```bash
+pnpm test
+```
+
+### Запуск E2E тестов
+```bash
+pnpm run test:e2e
+```
+
+### Просмотр метрик
+- Health Check: `http://localhost:3000/api/health`
+- Prometheus: `http://localhost:3000/api/metrics`
+- Админ-панель: `/admin/monitoring`
+
+### Error Tracking
+Все ошибки автоматически отправляются в Sentry. Проверьте dashboard для просмотра.
+
+## 📈 Текущее состояние
+
+- ✅ **85 unit тестов** написано и проходит (Export/Import + User Operations)
+- ✅ **Vitest** настроен для unit/integration тестов
+- ✅ **React Testing Library** для component тестов
+- ✅ **Playwright** для E2E тестов
+- ✅ **Sentry** для error tracking
+- ✅ **Prometheus** метрики
+- ✅ **Health checks**
+- ✅ **Data Sanitization Service** (GDPR compliance)
+- ✅ **CI/CD** pipeline
+- ✅ **Events Integration** для экспорта/импорта и массовых операций
+
+## 🔧 Архитектура
+
+```
+📁 docs/                    # Документация
+├── requirements/          # Технические задания (ТЗ)
+│   ├── active/           # Активные ТЗ
+│   ├── completed/        # Завершенные ТЗ
+│   └── archived/         # Архивные ТЗ
+├── analysis/              # Анализы и исследования
+│   ├── ui-ux/           # UI/UX анализы
+│   ├── performance/      # Анализы производительности
+│   ├── security/        # Анализы безопасности
+│   └── architecture/     # Архитектурные анализы
+├── plans/                # Планы работ
+│   ├── active/          # Активные планы
+│   ├── completed/       # Завершенные планы
+│   └── roadmap/         # Дорожная карта
+├── reports/             # Отчеты о выполнении
+│   ├── weekly/          # Еженедельные отчеты
+│   ├── monthly/         # Ежемесячные отчеты
+│   ├── testing/         # Отчеты по тестированию
+│   └── deployment/      # Отчеты о развертывании
+├── improvements/        # Требует улучшений
+│   ├── bugs/           # Известные баги
+│   ├── technical-debt/  # Технический долг
+│   └── enhancements/    # Улучшения функционала
+├── setup/                  # Установка и настройка
+├── testing/                # Документы по тестированию
+├── monitoring/             # Документы по мониторингу
+├── import-export/          # Документация по импорту/экспорту
+├── user-operations/        # Массовые операции с пользователями
+├── rate-limits/           # Rate limiting и блокировки
+├── events/                # Интеграция событий
+├── fixes/                 # Исправления и отчеты
+├── api/                   # API документация
+├── configuration/         # Конфигурация
+├── database/              # База данных
+└── development/           # Разработка
+
+📁 src/
+├── **/__tests__/         # Unit и integration тесты
+├── components/           # React компоненты с тестами
+├── services/
+│   ├── export/          # Сервисы экспорта
+│   ├── import/          # Сервисы импорта
+│   └── data-sanitization.service.ts  # GDPR-compliant очистка данных
+├── lib/
+│   ├── sentry.ts         # Error tracking
+│   ├── metrics.ts        # Prometheus метрики
+│   ├── insights.ts       # Application Insights
+│   └── rate-limit/       # Rate limiting система
+└── app/api/
+    ├── health/           # Health check endpoint
+    ├── metrics/          # Metrics endpoint
+    └── admin/data-sanitization/  # Data sanitization API
+
+📁 tests/                 # Тесты
+├── unit/                 # Unit тесты
+│   ├── export/           # Тесты экспорта
+│   ├── import/           # Тесты импорта
+│   ├── adapters/         # Тесты адаптеров
+│   └── user-operations/  # Тесты массовых операций
+└── e2e/                  # E2E тесты
+```
+
+## 📞 Поддержка
+
+При возникновении вопросов:
+1. Проверьте соответствующий раздел документации
+2. Посмотрите примеры кода в тестах
+3. Проверьте логи в `./logs/` директории
+4. Используйте админ-панель `/admin/monitoring` для диагностики

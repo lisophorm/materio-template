@@ -1,0 +1,131 @@
+# Отчёт: Настройка Bull Queue Server для локальной разработки
+
+**Период:** 2025-11-25  
+**Дата создания:** 2025-11-25  
+**Статус:** Завершен
+
+---
+
+## 📋 Связанные документы
+
+- [Анализ](../../analysis/architecture/analysis-bull-queue-docker-setup-2025-11-25.md)
+- [План](../../plans/active/plan-bull-queue-docker-setup-2025-11-25.md)
+
+---
+
+## ✅ Выполнено
+
+### Завершенные задачи:
+
+1. ✅ **Создана инфраструктура Docker**
+   - Папка `queues/` с docker-compose.yml
+   - Bull Board UI на порту 3030
+   - Redis Commander (опционально) на порту 8081
+
+2. ✅ **Создан воркер для очередей**
+   - `queues/worker/index.ts` - основной файл
+   - `queues/worker/processors/notifications.ts` - обработчик уведомлений
+   - Graceful shutdown, логирование, статистика
+
+3. ✅ **Добавлены npm скрипты**
+   - `pnpm queue:up` - запуск Bull Board
+   - `pnpm queue:down` - остановка
+   - `pnpm queue:logs` - логи
+   - `pnpm queue:worker` - воркер
+   - `pnpm dev:with-queues` - dev + очереди
+   - `pnpm dev:with-socket:monitoring:with-redis:with-bull` - полный стек
+
+4. ✅ **Создана документация**
+   - `queues/README.md` с инструкциями
+
+### Выполненные этапы:
+
+- [x] Этап 1: Создание инфраструктуры Docker - Завершен 2025-11-25
+- [x] Этап 2: Создание воркера - Завершен 2025-11-25
+- [x] Этап 3: npm скрипты - Завершен 2025-11-25
+- [x] Этап 4: Документация - Завершен 2025-11-25
+
+---
+
+## 🐛 Проблемы и решения
+
+### Обнаруженные проблемы:
+
+1. **Конфликт порта 6379**
+   - Описание: Redis порт уже занят существующим контейнером materio-redis
+   - Влияние: Не критическое
+   - Решение: Сделан Redis опциональным с профилем `--profile with-redis`, Bull Board подключается к существующему Redis через `host.docker.internal`
+   - Статус: Решено
+
+---
+
+## 📊 Созданные файлы
+
+| Путь | Назначение |
+|------|------------|
+| `queues/docker-compose.yml` | Docker конфигурация: Redis (опц.) + Bull Board + Redis Commander |
+| `queues/README.md` | Документация по использованию |
+| `queues/worker/index.ts` | Воркер для обработки очередей |
+| `queues/worker/processors/notifications.ts` | Обработчик уведомлений |
+
+---
+
+## 🔧 Добавленные npm скрипты
+
+| Скрипт | Команда | Описание |
+|--------|---------|----------|
+| `queue:up` | `docker compose -f queues/docker-compose.yml up -d` | Запуск Bull Board |
+| `queue:down` | `docker compose -f queues/docker-compose.yml down` | Остановка |
+| `queue:logs` | `docker compose -f queues/docker-compose.yml logs -f` | Логи |
+| `queue:worker` | `dotenv -e .env -- tsx queues/worker/index.ts` | Запуск воркера |
+| `dev:with-queues` | `pnpm queue:up && pnpm dev` | Dev + очереди |
+| `dev:with-socket:monitoring:with-redis:with-bull` | Полный стек | Все сервисы |
+
+---
+
+## 🌐 URL сервисов
+
+| Сервис | URL | Описание |
+|--------|-----|----------|
+| Bull Board | http://localhost:3030 | Мониторинг очередей |
+| Redis Commander | http://localhost:8081 | Просмотр Redis (--profile tools) |
+
+---
+
+## 📈 Прогресс
+
+- **Планировалось:** 4 этапа
+- **Выполнено:** 4 этапа
+- **Осталось:** 0 этапов
+- **Прогресс:** 100%
+
+---
+
+## 🎯 Результат
+
+Создана полная инфраструктура для работы с Bull очередями в локальной разработке:
+- Docker-based Bull Board UI для мониторинга
+- Отдельный воркер для production-like обработки
+- Интеграция с существующим стеком (Redis, Monitoring, Socket.IO)
+- Удобные npm скрипты для быстрого запуска
+
+---
+
+## 💡 Рекомендации
+
+1. Использовать `pnpm dev:with-socket:monitoring:with-redis:with-bull` для полной локальной разработки
+2. Для production рекомендуется запускать воркер отдельным процессом
+3. При добавлении новых очередей обновить `queues/worker/index.ts`
+
+---
+
+## 📝 Примечания
+
+- Bull Board подключается к Redis через `host.docker.internal` (Windows/Mac)
+- Существующий `src/services/notifications/NotificationQueue.ts` уже интегрирован с Redis
+- При отсутствии Redis автоматически используется in-memory fallback
+
+
+
+
+

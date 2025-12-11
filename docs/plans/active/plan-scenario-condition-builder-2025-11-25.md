@@ -1,0 +1,257 @@
+# План: Визуальный конструктор условий для сценариев
+
+**Дата создания:** 2025-11-25  
+**Статус:** Активный  
+**Приоритет:** Высокий  
+**Связанный анализ:** [analysis-scenario-condition-builder-2025-11-25.md](../../analysis/architecture/analysis-scenario-condition-builder-2025-11-25.md)
+
+---
+
+## 🎯 Цель
+
+Создать визуальный конструктор условий (Condition Builder) для сценариев уведомлений с поддержкой вложенных групп AND/OR.
+
+---
+
+## 📋 Этапы реализации
+
+### Этап 1: Типы и структуры данных (30 мин)
+
+**Файл:** `src/components/condition-builder/types.ts`
+
+```typescript
+// Оператор условия
+export type ConditionOperator = 
+  | 'eq' | 'ne' 
+  | 'gt' | 'gte' | 'lt' | 'lte'
+  | 'in' | 'contains' | 'exists' | 'isEmpty'
+
+// Одно условие (правило)
+export interface ConditionRule {
+  id: string
+  type: 'rule'
+  field: string
+  operator: ConditionOperator
+  value: any
+}
+
+// Группа условий
+export interface ConditionGroup {
+  id: string
+  type: 'group'
+  operator: 'and' | 'or'
+  children: (ConditionRule | ConditionGroup)[]
+}
+
+// Дерево условий (корень всегда группа)
+export type ConditionTree = ConditionGroup
+
+// Описание доступного поля
+export interface FieldDefinition {
+  path: string
+  label: string
+  type: 'string' | 'number' | 'boolean' | 'date' | 'array'
+  options?: { value: string; label: string }[]
+}
+```
+
+**Задачи:**
+- [ ] Создать файл типов
+- [ ] Определить константы операторов с переводами
+- [ ] Определить доступные поля контекста
+
+---
+
+### Этап 2: Компонент ConditionRule (1 час)
+
+**Файл:** `src/components/condition-builder/ConditionRule.tsx`
+
+UI одного условия:
+```
+[Поле ▼] [Оператор ▼] [Значение    ] [×]
+```
+
+**Компоненты MUI:**
+- `TextField` с `select` для поля
+- `TextField` с `select` для оператора
+- Адаптивный инпут значения (text/number/select/chips)
+- `IconButton` для удаления
+
+**Задачи:**
+- [ ] Создать компонент ConditionRule
+- [ ] Реализовать FieldSelect (выбор поля)
+- [ ] Реализовать OperatorSelect (выбор оператора)
+- [ ] Реализовать ValueInput (адаптивный ввод)
+
+---
+
+### Этап 3: Компонент ConditionGroup (1.5 часа)
+
+**Файл:** `src/components/condition-builder/ConditionGroup.tsx`
+
+UI группы условий:
+```
+┌─────────────────────────────────────┐
+│ ○ AND  ○ OR                    [×]  │
+├─────────────────────────────────────┤
+│ [Условие 1]                         │
+│ [Условие 2]                         │
+│ [Вложенная группа]                  │
+│ [+ Условие] [+ Группа]              │
+└─────────────────────────────────────┘
+```
+
+**Компоненты MUI:**
+- `Card` / `Paper` для обрамления
+- `RadioGroup` для AND/OR
+- Рекурсивный рендер children
+- `Button` для добавления условий/групп
+
+**Задачи:**
+- [ ] Создать компонент ConditionGroup
+- [ ] Реализовать переключатель AND/OR
+- [ ] Реализовать рекурсивный рендер
+- [ ] Добавить кнопки добавления
+
+---
+
+### Этап 4: Главный компонент ConditionBuilder (1 час)
+
+**Файл:** `src/components/condition-builder/ConditionBuilder.tsx`
+
+```typescript
+interface ConditionBuilderProps {
+  value: ConditionTree
+  onChange: (value: ConditionTree) => void
+  fields: FieldDefinition[]
+  disabled?: boolean
+}
+```
+
+**Функции:**
+- Управление состоянием дерева
+- Добавление/удаление узлов
+- Сериализация/десериализация JSON
+- Валидация
+
+**Задачи:**
+- [ ] Создать ConditionBuilder
+- [ ] Реализовать CRUD операции для узлов
+- [ ] Добавить валидацию
+- [ ] Экспортировать index.ts
+
+---
+
+### Этап 5: Интеграция в форму сценария (1 час)
+
+**Файл:** `src/views/admin/notifications/NotificationScenarios.tsx`
+
+**Изменения:**
+1. Заменить текстовые поля условий на `<ConditionBuilder />`
+2. Добавить состояние `conditions: ConditionTree`
+3. Сериализовать в JSON при сохранении
+4. Десериализовать при редактировании
+
+**Задачи:**
+- [ ] Импортировать ConditionBuilder
+- [ ] Добавить секцию "Условия" в диалог
+- [ ] Подготовить список полей (AVAILABLE_FIELDS)
+- [ ] Обновить handleSave для условий
+
+---
+
+### Этап 6: Обновление ScenarioEngine (1 час)
+
+**Файл:** `src/services/notifications/scenarios/ScenarioEngine.ts`
+
+**Изменения:**
+1. Добавить `evaluateConditionTree()` для рекурсивной оценки
+2. Обновить `checkConditions()` для поддержки нового формата
+3. Сохранить обратную совместимость со старым форматом
+
+```typescript
+private evaluateConditionTree(
+  node: ConditionGroup | ConditionRule, 
+  context: ScenarioExecutionContext
+): boolean {
+  if (node.type === 'rule') {
+    return this.evaluateRule(node, context)
+  }
+  
+  const results = node.children.map(child => 
+    this.evaluateConditionTree(child, context)
+  )
+  
+  return node.operator === 'and'
+    ? results.every(r => r)
+    : results.some(r => r)
+}
+```
+
+**Задачи:**
+- [ ] Добавить evaluateConditionTree
+- [ ] Добавить evaluateRule
+- [ ] Обновить checkConditions
+- [ ] Добавить тесты
+
+---
+
+### Этап 7: Документация и тестирование (30 мин)
+
+**Задачи:**
+- [ ] Обновить README компонента
+- [ ] Добавить JSDoc комментарии
+- [ ] Протестировать UI в браузере
+- [ ] Создать отчет о реализации
+
+---
+
+## 📁 Структура файлов
+
+```
+src/components/condition-builder/
+├── index.ts                    # Экспорты
+├── types.ts                    # Типы
+├── constants.ts                # Операторы, поля
+├── ConditionBuilder.tsx        # Главный компонент
+├── ConditionGroup.tsx          # Группа условий
+├── ConditionRule.tsx           # Одно условие
+└── utils.ts                    # Утилиты (генерация ID, валидация)
+```
+
+---
+
+## ✅ Критерии готовности
+
+- [ ] Можно создавать вложенные группы AND/OR
+- [ ] Все операторы работают корректно
+- [ ] UI интуитивно понятен
+- [ ] ScenarioEngine обрабатывает новый формат
+- [ ] Сохраняется обратная совместимость
+- [ ] Нет ошибок линтера
+
+---
+
+## ⏱️ Оценка времени
+
+| Этап | Время |
+|------|-------|
+| Типы и константы | 30 мин |
+| ConditionRule | 1 час |
+| ConditionGroup | 1.5 часа |
+| ConditionBuilder | 1 час |
+| Интеграция | 1 час |
+| ScenarioEngine | 1 час |
+| Тестирование | 30 мин |
+| **Итого** | **~6.5 часов** |
+
+---
+
+## 🚀 Начало реализации
+
+После согласования плана начинаем с Этапа 1: создание типов и констант.
+
+
+
+
+

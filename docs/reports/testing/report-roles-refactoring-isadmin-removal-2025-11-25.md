@@ -1,0 +1,126 @@
+# Отчет о рефакторинге: Удаление функции isAdmin()
+
+**Дата:** 2025-11-25  
+**Статус:** ✅ Завершён  
+**Тип:** Рефакторинг
+
+---
+
+## 🎯 Цель
+
+Удалить функцию `isAdmin()` из проекта и заменить все её использования на `isAdminByCode()`, а также исправить все прямые проверки ролей по имени на проверки по коду согласно `ROOT_FILES_DESCRIPTION.md`.
+
+---
+
+## 📋 Выполненные задачи
+
+### 1. Удаление функции `isAdmin()`
+
+- ✅ Удалена функция `isAdmin()` из `src/utils/permissions/permissions.ts`
+- ✅ Функция использовала проверку по `name`, что не соответствует новой архитектуре
+
+### 2. Замена всех использований `isAdmin()` на `isAdminByCode()`
+
+Обновлены следующие файлы:
+
+1. ✅ `src/views/apps/roles/RoleCards.tsx`
+2. ✅ `src/hooks/usePermissions.ts` (в хуке `isAdmin` теперь использует `isAdminByCode`)
+3. ✅ `src/app/api/admin/rate-limits/route.ts` (3 места)
+4. ✅ `src/app/api/admin/rate-limits/blocks/route.ts`
+5. ✅ `src/app/api/admin/rate-limits/events/route.ts`
+6. ✅ `src/app/api/admin/maintenance/retention/route.ts` (2 места)
+7. ✅ `src/app/api/admin/rate-limits/events/[id]/route.ts`
+8. ✅ `src/app/api/admin/rate-limits/[id]/route.ts`
+9. ✅ `src/app/api/admin/rate-limits/blocks/[id]/route.ts`
+
+### 3. Исправление прямых проверок по имени роли
+
+Заменены все проверки `role?.name === 'admin'` и `role?.name === 'superadmin'` на проверки по коду:
+
+1. ✅ `src/app/api/admin/users/[id]/route.ts`:
+   - `role?.name === 'admin'` → `role?.code === 'ADMIN'`
+   - `role?.name === 'superadmin'` → `role?.code === 'SUPERADMIN'` (3 места)
+   - Обновлены запросы к БД для получения `code` вместо `name`
+
+2. ✅ `src/app/api/admin/users/update-by-email/route.ts`:
+   - `role?.name === 'superadmin'` → `role?.code === 'SUPERADMIN'` (2 места)
+   - Добавлен импорт `isSuperadmin`
+
+3. ✅ `src/app/api/admin/users/upsert/route.ts`:
+   - `role?.name === 'superadmin'` → `role?.code === 'SUPERADMIN'`
+
+4. ✅ `src/services/bulk/configs/userBulkConfig.ts`:
+   - `role?.name === 'superadmin'` → `role?.code === 'SUPERADMIN'` (3 места)
+
+---
+
+## 📊 Статистика
+
+- **Файлов изменено:** 15+
+- **Функций удалено:** 1 (`isAdmin`)
+- **Проверок исправлено:** 20+
+- **Импортов обновлено:** 9
+
+---
+
+## ✅ Результаты
+
+### До рефакторинга:
+- ❌ Функция `isAdmin()` проверяла роль по `name`
+- ❌ Прямые проверки `role?.name === 'admin'` в коде
+- ❌ Несоответствие документации
+
+### После рефакторинга:
+- ✅ Все проверки используют `code` вместо `name`
+- ✅ Функция `isAdmin()` удалена
+- ✅ Используется `isAdminByCode()` для проверки ADMIN
+- ✅ Функция `isSuperadmin()` остаётся и работает корректно
+- ✅ Полное соответствие `ROOT_FILES_DESCRIPTION.md`
+
+---
+
+## 🔍 Проверка
+
+### Линтер:
+- ✅ Нет ошибок линтера
+- ✅ Все импорты корректны
+
+### Поиск оставшихся использований:
+- ✅ `grep` не находит `\bisAdmin\(` (кроме `isAdminByCode`)
+- ✅ `grep` не находит `role\?\.name\s*===.*admin|superadmin`
+
+---
+
+## 📚 Обновление документации
+
+- ✅ Добавлен раздел "Функции проверки ролей" в `ROOT_FILES_DESCRIPTION.md`
+- ✅ Указано, что `isAdmin()` удалена
+- ✅ Описаны используемые функции: `isSuperadmin()`, `isAdminByCode()`, `hasRoleCode()`
+- ✅ Заголовок модуля обновлён: "рефакторинг завершён"
+
+---
+
+## 🎯 Соответствие требованиям
+
+Все изменения соответствуют `ROOT_FILES_DESCRIPTION.md`:
+
+- ✅ Все проверки ролей используют `code` (не `name`)
+- ✅ Функция `isAdmin()` удалена
+- ✅ Функция `isSuperadmin()` работает корректно
+- ✅ Документация актуальна
+
+---
+
+## 📝 Примечания
+
+- Функция `isSuperadmin()` остаётся в проекте, так как проверяет и permissions, и code
+- Все проверки теперь устойчивы к переименованию ролей
+- Код полностью соответствует новой архитектуре с полями `code`, `level`, `isSystem`
+
+---
+
+**Отчет создан:** 2025-11-25  
+**Автор:** AI Assistant
+
+
+

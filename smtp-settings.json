@@ -1,0 +1,9 @@
+{
+  "host": "smtp.mail.ru",
+  "port": "587",
+  "username": "info@codeweber.com",
+  "password": "5MMDglTub2ViWemQK4LW",
+  "encryption": "tls",
+  "fromEmail": "info@codeweber.com",
+  "fromName": "Test User"
+}

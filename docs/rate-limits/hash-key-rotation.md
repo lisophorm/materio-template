@@ -1,0 +1,209 @@
+# Ротация ключей хэширования Rate Limit
+
+Документ описывает процесс ротации секретных ключей для хэширования PII данных (IP адресов и email) в системе rate limiting.
+
+## 🔐 Обзор
+
+Система использует HMAC-SHA256 для хэширования чувствительных данных:
+- IP адреса → `ipHash` и `ipPrefix`
+- Email → `emailHash`
+
+Секретный ключ хранится в переменной окружения `RATE_LIMIT_SECRET`.
+
+## ⚠️ Зачем нужна ротация
+
+1. **Безопасность:** Регулярная ротация снижает риск компрометации
+2. **Соответствие стандартам:** Требования безопасности (SOC 2, ISO 27001)
+3. **Аудит:** Возможность отслеживания версий ключей
+
+## 📋 Подготовка к ротации
+
+### 1. Проверка текущей версии
+
+```bash
+# Проверить текущий hashVersion в БД
+pnpm prisma studio --schema prisma/schema.prisma
+# Откройте таблицу RateLimitEvent и проверьте поле hashVersion
+```
+
+### 2. Создание нового ключа
+
+```bash
+# Сгенерировать новый секретный ключ (минимум 32 символа)
+openssl rand -hex 32
+
+# Или использовать Node.js
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+### 3. Сохранение старого ключа
+
+**Важно:** Сохраните старый ключ в безопасном месте (secrets manager) для возможности расшифровки старых данных.
+
+```bash
+# Сохранить в secrets manager (пример для AWS Secrets Manager)
+aws secretsmanager create-secret \
+  --name rate-limit-secret-v1 \
+  --secret-string "old-secret-key-here" \
+  --description "Rate limit secret key version 1 (deprecated)"
+```
+
+## 🔄 Процесс ротации
+
+### Шаг 1: Установка нового ключа
+
+```bash
+# В production используйте secrets manager
+export RATE_LIMIT_SECRET="new-secret-key-here"
+
+# Или через .env файл (только для development)
+echo "RATE_LIMIT_SECRET=new-secret-key-here" >> .env
+```
+
+### Шаг 2: Обновление кода (если нужно)
+
+Текущая реализация автоматически использует `RATE_LIMIT_SECRET` из переменных окружения. Если нужно поддерживать несколько версий ключей одновременно, потребуется обновление кода.
+
+### Шаг 3: Обновление hashVersion
+
+```typescript
+// В src/lib/rate-limit/services/RateLimitEngine.ts
+const IP_HASH_VERSION = 2  // Увеличить версию
+const EMAIL_HASH_VERSION = 2
+```
+
+### Шаг 4: Миграция базы данных
+
+```sql
+-- Обновить hashVersion для новых записей
+-- Старые записи сохранят старую версию для совместимости
+
+-- Проверить текущее распределение версий
+SELECT "hashVersion", COUNT(*) 
+FROM "RateLimitEvent" 
+GROUP BY "hashVersion";
+```
+
+### Шаг 5: Тестирование
+
+```bash
+# Запустить тесты
+pnpm test:unit -- rate-limit
+
+# Проверить, что новые записи используют новую версию
+pnpm prisma studio --schema prisma/schema.prisma
+```
+
+## 🔍 Поддержка нескольких версий ключей
+
+Если нужно поддерживать расшифровку старых данных:
+
+### Вариант 1: Хранение версий в secrets manager
+
+```typescript
+// Псевдокод для поддержки нескольких версий
+const getHashSecret = (version: number): string => {
+  switch (version) {
+    case 1:
+      return process.env.RATE_LIMIT_SECRET_V1 || process.env.RATE_LIMIT_SECRET
+    case 2:
+      return process.env.RATE_LIMIT_SECRET_V2 || process.env.RATE_LIMIT_SECRET
+    default:
+      return process.env.RATE_LIMIT_SECRET
+  }
+}
+```
+
+### Вариант 2: Миграция старых данных
+
+Если нужно пересчитать хэши для старых данных (требует доступа к raw значениям):
+
+```sql
+-- ВНИМАНИЕ: Это возможно только если raw значения еще доступны
+-- В текущей реализации raw значения не сохраняются для GDPR compliance
+
+-- Если raw значения доступны, можно пересчитать:
+UPDATE "RateLimitEvent"
+SET 
+  "ipHash" = compute_new_hash("ipAddress", new_secret),
+  "hashVersion" = 2
+WHERE "hashVersion" = 1 AND "ipAddress" IS NOT NULL;
+```
+
+**Важно:** В текущей реализации raw значения не сохраняются, поэтому пересчет невозможен. Старые записи сохраняют старую версию хэша.
+
+## 📅 Рекомендуемый график ротации
+
+- **Критические системы:** Каждые 90 дней
+- **Стандартные системы:** Каждые 180 дней
+- **Низкий риск:** Каждые 365 дней
+
+## ✅ Чеклист ротации
+
+- [ ] Создан новый секретный ключ (минимум 32 символа)
+- [ ] Старый ключ сохранен в secrets manager
+- [ ] Обновлена переменная окружения `RATE_LIMIT_SECRET`
+- [ ] Обновлен `IP_HASH_VERSION` и `EMAIL_HASH_VERSION` в коде
+- [ ] Выполнена миграция БД (если требуется)
+- [ ] Запущены тесты
+- [ ] Проверено, что новые записи используют новую версию
+- [ ] Обновлена документация
+- [ ] Уведомлена команда о ротации
+
+## 🚨 Откат (Rollback)
+
+Если ротация вызвала проблемы:
+
+1. **Восстановить старый ключ:**
+   ```bash
+   export RATE_LIMIT_SECRET="old-secret-key-here"
+   ```
+
+2. **Восстановить старую версию кода:**
+   ```typescript
+   const IP_HASH_VERSION = 1
+   const EMAIL_HASH_VERSION = 1
+   ```
+
+3. **Перезапустить приложение**
+
+4. **Проверить логи на ошибки**
+
+## 📊 Мониторинг после ротации
+
+```bash
+# Проверить распределение версий в БД
+pnpm prisma db execute --schema prisma/schema.prisma --stdin <<'SQL'
+SELECT 
+  "hashVersion",
+  COUNT(*) as count,
+  MIN("createdAt") as first_record,
+  MAX("createdAt") as last_record
+FROM "RateLimitEvent"
+GROUP BY "hashVersion"
+ORDER BY "hashVersion";
+SQL
+```
+
+## 🔒 Безопасность
+
+1. **Никогда не коммитьте секретные ключи в Git**
+2. **Используйте secrets manager в production**
+3. **Ограничьте доступ к ключам (принцип наименьших привилегий)**
+4. **Логируйте факт ротации (без самого ключа)**
+5. **Регулярно проверяйте доступ к secrets manager**
+
+## 📚 Дополнительные ресурсы
+
+- [Операционный гайд](../monitoring/rate-limit-operations.md)
+- [Примеры конфигурации](./configuration-examples.md)
+- [API документация](../api/rate-limits.md)
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,470 @@
+# 📊 Анализ Socket.IO архитектуры
+
+**Дата анализа:** 2025-01-24  
+**Версия:** 5.0.0  
+**Статус:** Актуальный
+
+## 🎯 Цель анализа
+
+Провести комплексный анализ архитектуры Socket.IO в проекте, выявить проблемы с доступностью Socket.IO сервера в API routes и предложить решения для корректного отображения метрик WebSocket соединений.
+
+---
+
+## 📋 Содержание
+
+1. [Архитектура Socket.IO](#архитектура-socketio)
+2. [Инициализация сервера](#инициализация-сервера)
+3. [Интеграция с Next.js](#интеграция-с-nextjs)
+4. [Проблемы и ограничения](#проблемы-и-ограничения)
+5. [Рекомендации](#рекомендации)
+
+---
+
+## 🏗️ Архитектура Socket.IO
+
+### Структура модулей
+
+```
+src/lib/sockets/
+├── index.ts                    # Главный модуль инициализации
+├── middleware/
+│   ├── auth.ts                 # Аутентификация через Lucia
+│   ├── errorHandler.ts         # Обработка ошибок и heartbeat
+│   └── rateLimit.ts            # Rate limiting
+├── namespaces/
+│   ├── chat/
+│   │   └── index.ts            # Namespace для чата
+│   └── notifications/
+│       └── index.ts            # Namespace для уведомлений
+├── types/
+│   ├── common.ts               # Общие типы
+│   ├── chat.ts                 # Типы для чата
+│   └── notifications.ts        # Типы для уведомлений
+└── utils/
+    ├── jwt.ts                  # JWT утилиты
+    └── permissions.ts          # Проверка разрешений
+```
+
+### Ключевые компоненты
+
+#### 1. **Инициализация сервера** (`src/lib/sockets/index.ts`)
+
+```typescript
+// Глобальная переменная для хранения io instance
+let io: TypedIOServer | null = null
+
+export const initializeSocketServer = (httpServer: HTTPServer): TypedIOServer => {
+  if (io) {
+    logger.warn('Socket.IO server already initialized')
+    return io
+  }
+
+  io = new Server<ClientToServerEvents, ServerToClientEvents>(httpServer, {
+    cors: { /* ... */ },
+    pingTimeout: 60000,
+    pingInterval: 25000,
+    // ...
+  })
+
+  globalThis.io = io  // Сохранение в глобальную переменную
+  
+  // Инициализация middleware, namespaces, обработчиков
+  return io!
+}
+```
+
+**Особенности:**
+- Socket.IO инициализируется один раз при старте сервера
+- Экземпляр сохраняется в модульной переменной `io` и в `globalThis.io`
+- Используется типизация через TypeScript generics
+
+#### 2. **Namespaces**
+
+- **`/chat`** - для чата (502 строки кода)
+- **`/notifications`** - для уведомлений
+- Каждый namespace имеет свою аутентификацию и middleware
+
+#### 3. **Аутентификация** (`src/lib/sockets/middleware/auth.ts`)
+
+- Использует **Lucia Auth** для валидации сессий
+- Токен передается через `handshake.auth.token` или `Authorization` header
+- Поддержка ролей: `admin`, `moderator`, `user`, `guest`
+- Система разрешений (permissions)
+
+#### 4. **Метрики** (`src/lib/sockets/index.ts`)
+
+```typescript
+const metrics = {
+  activeConnections: 0,
+  messagesPerSecond: 0,
+  averageResponseTime: 0,
+  failedConnections: 0,
+  totalConnections: 0,
+  totalMessages: 0,
+  startTime: Date.now()
+}
+```
+
+- Метрики хранятся в памяти
+- Обновляются при подключении/отключении
+- Интеграция с Prometheus через `websocketConnections` Gauge
+
+---
+
+## 🚀 Инициализация сервера
+
+### Способы запуска
+
+#### 1. **С Socket.IO** (`dev:with-socket`)
+
+```bash
+pnpm run dev:with-socket
+# Использует: tsx src/server/websocket-server-new.ts
+```
+
+**Процесс:**
+1. Создается кастомный HTTP сервер (`createServer`)
+2. Инициализируется Next.js приложение (`next({ dev })`)
+3. Socket.IO сервер привязывается к HTTP серверу
+4. Сервер слушает на порту 3000
+
+**Файл:** `src/server/websocket-server-new.ts`
+
+```typescript
+const server = createServer((req, res) => {
+  const parsedUrl = parse(req.url || '/', true)
+  handle(req, res, parsedUrl)
+})
+
+const io = initializeSocketServer(server)
+globalThis.io = io
+
+server.listen(PORT, () => {
+  logger.info(`🚀 Next.js server with Socket.IO running on port ${PORT}`)
+})
+```
+
+#### 2. **Без Socket.IO** (`dev`)
+
+```bash
+pnpm run dev
+# Использует: next dev
+```
+
+**Процесс:**
+- Запускается стандартный Next.js dev сервер
+- Socket.IO сервер **НЕ инициализируется**
+- API routes работают, но Socket.IO недоступен
+
+### Production
+
+```bash
+pnpm run build
+pnpm run start  # Использует websocket-server-new.ts
+```
+
+---
+
+## 🔌 Интеграция с Next.js
+
+### Клиентская часть
+
+**Файл:** `src/contexts/SocketProvider.tsx`
+
+- React Context для управления Socket.IO клиентами
+- Подключение к namespaces: `/chat`, `/notifications`
+- Аутентификация через токен сессии
+- Автоматическое переподключение
+
+### Серверная часть (API Routes)
+
+**Проблема:** Socket.IO сервер может быть недоступен в API routes, если:
+1. Приложение запущено через `next dev` (без Socket.IO)
+2. API routes выполняются в serverless режиме (разные контексты)
+
+**Текущая реализация получения соединений:**
+
+```typescript
+// src/app/api/admin/monitoring/dashboard/route.ts
+const { getSocketServer } = await import('@/lib/sockets')
+const io = getSocketServer()
+
+if (io) {
+  const realConnections = io.sockets.sockets.size || io.engine?.clientsCount || 0
+  // ...
+}
+```
+
+**Функция `getSocketServer()`:**
+
+```typescript
+export const getSocketServer = (): Server | null => {
+  return io  // Возвращает модульную переменную
+}
+```
+
+---
+
+## ⚠️ Проблемы и ограничения
+
+### 1. **Проблема с доступностью Socket.IO в API routes**
+
+**Симптомы:**
+- WebSocket Connections показывает 0, хотя есть активные соединения
+- `getSocketServer()` возвращает `null` в некоторых случаях
+
+**Причины:**
+
+#### A. Разные способы запуска
+- `next dev` - Socket.IO не инициализируется
+- `dev:with-socket` - Socket.IO инициализируется
+
+#### B. Serverless контекст Next.js
+- В production (serverless) каждый API route может выполняться в отдельном процессе
+- Модульная переменная `io` может быть недоступна между запросами
+- `globalThis.io` может не работать в serverless режиме
+
+#### C. Несинхронизированные метрики
+- Внутренняя метрика `metrics.activeConnections` может расходиться с реальным количеством
+- Prometheus метрика может быть не обновлена
+
+### 2. **Проблема с получением количества соединений**
+
+**Текущий код:**
+```typescript
+const realConnections = io.sockets.sockets.size || io.engine?.clientsCount || 0
+```
+
+**Проблемы:**
+- `io.sockets.sockets.size` - только корневой namespace `/`
+- Не учитывает соединения в `/chat` и `/notifications` namespaces
+- `io.engine?.clientsCount` может быть недоступен в некоторых версиях Socket.IO
+
+**Правильный способ:**
+```typescript
+// Подсчет всех соединений во всех namespaces
+let totalConnections = 0
+io._nsps.forEach((nsp) => {
+  totalConnections += nsp.sockets.size
+})
+```
+
+### 3. **Проблема с инициализацией метрик**
+
+**Текущий код:**
+```typescript
+// При подключении
+metrics.activeConnections++
+websocketConnections.set({ environment }, metrics.activeConnections)
+
+// При отключении
+metrics.activeConnections = Math.max(0, metrics.activeConnections - 1)
+websocketConnections.set({ environment }, metrics.activeConnections)
+```
+
+**Проблемы:**
+- Внутренняя метрика может расходиться с реальным количеством
+- Нет проверки на реальное количество соединений при обновлении метрики
+
+### 4. **Проблема с глобальной переменной**
+
+**Текущий код:**
+```typescript
+globalThis.io = io
+```
+
+**Проблемы:**
+- В serverless режиме `globalThis` может быть изолирован для каждого процесса
+- Не работает при горизонтальном масштабировании (несколько инстансов)
+
+---
+
+## 💡 Рекомендации
+
+### 1. **Улучшить получение количества соединений**
+
+**Решение:** Подсчитывать соединения во всех namespaces
+
+```typescript
+export const getTotalConnections = (io: TypedIOServer | null): number => {
+  if (!io) return 0
+  
+  let total = 0
+  // Подсчет во всех namespaces
+  io._nsps.forEach((nsp) => {
+    total += nsp.sockets.size
+  })
+  
+  return total
+}
+```
+
+**Использование:**
+```typescript
+const io = getSocketServer()
+if (io) {
+  const realConnections = getTotalConnections(io)
+  // Обновляем метрику Prometheus
+  websocketConnections.set({ environment }, realConnections)
+  websocketActiveConnections = realConnections
+}
+```
+
+### 2. **Синхронизировать внутренние метрики с реальным количеством**
+
+**Решение:** Периодически синхронизировать метрики
+
+```typescript
+// В handleConnection и disconnect
+const syncMetrics = () => {
+  if (!io) return
+  
+  const realConnections = getTotalConnections(io)
+  metrics.activeConnections = realConnections
+  websocketConnections.set({ environment }, realConnections)
+}
+
+// Вызывать после каждого подключения/отключения
+socket.on('disconnect', () => {
+  syncMetrics()  // Синхронизация после отключения
+  // ...
+})
+```
+
+### 3. **Улучшить проверку доступности Socket.IO**
+
+**Решение:** Добавить проверку через `globalThis.io` как fallback
+
+```typescript
+export const getSocketServer = (): Server | null => {
+  // Сначала проверяем модульную переменную
+  if (io) return io
+  
+  // Fallback на globalThis (для случаев, когда модуль перезагружен)
+  if (typeof globalThis !== 'undefined' && globalThis.io) {
+    io = globalThis.io
+    return io
+  }
+  
+  return null
+}
+```
+
+### 4. **Добавить логирование для отладки**
+
+**Решение:** Расширить логирование в API route
+
+```typescript
+logger.info('[monitoring] Socket.IO availability check', {
+  hasModuleIo: !!io,
+  hasGlobalIo: typeof globalThis !== 'undefined' && !!globalThis.io,
+  totalConnections: io ? getTotalConnections(io) : 0,
+  namespaces: io ? Array.from(io._nsps.keys()) : []
+})
+```
+
+### 5. **Добавить проверку способа запуска**
+
+**Решение:** Определять, запущен ли Socket.IO сервер
+
+```typescript
+// В API route
+const isSocketServerRunning = () => {
+  try {
+    const io = getSocketServer()
+    return io !== null && io.connected !== false
+  } catch {
+    return false
+  }
+}
+
+if (!isSocketServerRunning()) {
+  logger.warn('[monitoring] Socket.IO server is not running. Use "dev:with-socket" or "start" command.')
+}
+```
+
+### 6. **Использовать Redis Adapter для горизонтального масштабирования**
+
+**Для production:** Добавить Redis adapter для Socket.IO
+
+```typescript
+import { createAdapter } from '@socket.io/redis-adapter'
+import { createClient } from 'redis'
+
+const pubClient = createClient({ url: process.env.REDIS_URL })
+const subClient = pubClient.duplicate()
+
+await Promise.all([pubClient.connect(), subClient.connect()])
+
+io.adapter(createAdapter(pubClient, subClient))
+```
+
+Это позволит:
+- Синхронизировать соединения между несколькими инстансами
+- Получать точное количество соединений из Redis
+- Масштабировать горизонтально
+
+---
+
+## 📊 Текущее состояние
+
+### ✅ Что работает
+
+1. **Инициализация Socket.IO** - работает при запуске через `dev:with-socket`
+2. **Аутентификация** - Lucia Auth интегрирована корректно
+3. **Namespaces** - `/chat` и `/notifications` работают
+4. **Метрики Prometheus** - собираются при подключении/отключении
+5. **Клиентская часть** - SocketProvider работает корректно
+
+### ⚠️ Что требует улучшения
+
+1. **Получение количества соединений** - не учитывает все namespaces
+2. **Доступность в API routes** - может быть недоступен в некоторых случаях
+3. **Синхронизация метрик** - внутренние метрики могут расходиться с реальностью
+4. **Serverless режим** - не поддерживается горизонтальное масштабирование
+
+---
+
+## 🔄 План действий
+
+### Приоритет 1 (Критично)
+
+1. ✅ Исправить получение количества соединений (учесть все namespaces)
+2. ✅ Добавить синхронизацию метрик с реальным количеством
+3. ✅ Улучшить логирование для отладки
+
+### Приоритет 2 (Важно)
+
+4. Добавить проверку доступности Socket.IO сервера
+5. Улучшить обработку ошибок при недоступности Socket.IO
+6. Добавить fallback на `globalThis.io`
+
+### Приоритет 3 (Желательно)
+
+7. Добавить Redis adapter для production
+8. Документировать различия между способами запуска
+9. Добавить health check для Socket.IO сервера
+
+---
+
+## 📝 Выводы
+
+1. **Архитектура Socket.IO** хорошо структурирована с модульным подходом
+2. **Основная проблема** - недоступность Socket.IO в API routes при некоторых способах запуска
+3. **Метрики** могут расходиться с реальностью из-за неполного подсчета соединений
+4. **Решение** - улучшить получение количества соединений и добавить синхронизацию метрик
+
+---
+
+## 📚 Связанные документы
+
+- [Socket.IO Client Configuration](../configuration/socket-client.md)
+- [Monitoring Dashboard](../monitoring/monitoring-pages-analysis.md)
+- [Setup Guide](../setup/setup.md)
+
+
+
+
+
+
+
